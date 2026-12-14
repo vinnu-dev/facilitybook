@@ -10,6 +10,7 @@ python app.py
 ```
 
 The API is available at `http://127.0.0.1:5000/api`. The SQLite database and seeded facilities are initialized on startup.
+Flask also serves the frontend at `http://127.0.0.1:5000/`; the standalone frontend server below remains available for local development.
 
 ## Administrator access
 

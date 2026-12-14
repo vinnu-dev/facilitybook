@@ -1,7 +1,9 @@
 (() => {
   "use strict";
 
-  const API_BASE = "http://127.0.0.1:5000/api";
+  const API_BASE = window.location.port === "8000" || window.location.protocol === "file:"
+    ? "http://127.0.0.1:5000/api"
+    : `${window.location.origin}/api`;
   const USER_KEY = "facilitybook.user";
   const user = () => {
     try { return JSON.parse(localStorage.getItem(USER_KEY) || "null"); }

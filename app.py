@@ -1,4 +1,6 @@
-from flask import Flask
+from pathlib import Path
+
+from flask import Flask, send_from_directory
 from flask_cors import CORS
 
 from config import Config
@@ -10,6 +12,18 @@ from routes.bookings import bookings_bp
 from routes.contact import contact_bp
 from routes.dashboard import dashboard_bp
 from routes.facilities import facilities_bp
+
+FRONTEND_DIRECTORY = Path(__file__).resolve().parent / "frontend"
+FRONTEND_FILES = {
+    "admin.html",
+    "app.js",
+    "contact.html",
+    "facilities.html",
+    "index.html",
+    "login.html",
+    "register.html",
+    "styles.css",
+}
 
 
 def create_app():
@@ -24,6 +38,18 @@ def create_app():
     app.register_blueprint(dashboard_bp)
     app.register_blueprint(admin_bp)
     app.teardown_appcontext(close_db)
+
+    @app.route("/", methods=["GET"])
+    def index():
+        return send_from_directory(FRONTEND_DIRECTORY, "index.html")
+
+    @app.route("/<path:filename>", methods=["GET"])
+    def frontend_file(filename):
+        if filename == "api" or filename.startswith("api/"):
+            return api_response("error", "Resource not found.", http_status=404)
+        if filename not in FRONTEND_FILES:
+            return api_response("error", "Resource not found.", http_status=404)
+        return send_from_directory(FRONTEND_DIRECTORY, filename)
 
     @app.errorhandler(404)
     def not_found(_error):
