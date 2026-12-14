@@ -3,7 +3,7 @@ from pathlib import Path
 
 
 class Config:
-    SECRET_KEY = os.environ.get("SECRET_KEY", "facilitybook-static-secret-2026")
+    SECRET_KEY = os.environ.get("SECRET_KEY", "facilitybook-royal-secret-2026")
     DATABASE_PATH = (
         Path("/tmp/facilitybook.db")
         if os.environ.get("VERCEL")

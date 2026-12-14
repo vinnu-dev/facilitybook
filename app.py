@@ -30,8 +30,10 @@ FRONTEND_FILES = {
 def create_app():
     app = Flask(__name__)
     app.config.from_object(Config)
-    app.secret_key = os.environ.get("SECRET_KEY", "facilitybook-static-secret-2026")
-    CORS(app, resources={r"/api/*": {"origins": "*"}})
+    app.secret_key = os.environ.get("SECRET_KEY", "facilitybook-royal-secret-2026")
+    app.config["SESSION_COOKIE_HTTPONLY"] = True
+    app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+    CORS(app, resources={r"/api/*": {"origins": "*"}}, supports_credentials=True)
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(facilities_bp)

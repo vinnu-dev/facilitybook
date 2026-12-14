@@ -1,6 +1,6 @@
 from functools import wraps
 
-from flask import g, jsonify, request
+from flask import g, jsonify, request, session
 from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
 
 from database import get_db
@@ -47,14 +47,19 @@ def create_access_token(user):
 def current_user():
     authorization = request.headers.get("Authorization", "")
     scheme, separator, token = authorization.partition(" ")
-    if scheme.lower() != "bearer" or not separator or not token:
-        return None
-    try:
-        payload = get_token_serializer().loads(token, max_age=12 * 60 * 60)
-    except (BadSignature, SignatureExpired):
-        return None
+    user_id = None
+    if scheme.lower() == "bearer" and separator and token:
+        try:
+            payload = get_token_serializer().loads(token, max_age=12 * 60 * 60)
+            user_id = payload.get("user_id")
+        except (BadSignature, SignatureExpired):
+            user_id = None
 
-    user_id = payload.get("user_id")
+    if user_id is None:
+        session_user_id = session.get("user_id")
+        if isinstance(session_user_id, int):
+            user_id = session_user_id
+
     if not isinstance(user_id, int):
         return None
     return get_db().execute(

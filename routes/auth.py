@@ -1,7 +1,7 @@
 import sqlite3
 import re
 
-from flask import Blueprint, g, request
+from flask import Blueprint, g, request, session
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from database import get_db
@@ -44,10 +44,30 @@ def register():
         raise
     create_notification(connection, "Your FacilityBook account was created.", user_id)
     connection.commit()
+    user = connection.execute(
+        "SELECT id, name, email, role FROM users WHERE id = ?",
+        (user_id,),
+    ).fetchone()
+    access_token = create_access_token(user)
+    session["user_id"] = user_id
     return api_response(
         "success",
         "Registration successful.",
-        {"user_id": user_id, "name": name.strip(), "email": email.strip().lower()},
+        {
+            "user_id": user_id,
+            "name": name.strip(),
+            "email": email.strip().lower(),
+            "role": "USER",
+            "token": access_token,
+            "access_token": access_token,
+            "user": {
+                "id": user_id,
+                "user_id": user_id,
+                "name": name.strip(),
+                "email": email.strip().lower(),
+                "role": "USER",
+            },
+        },
         notification="Welcome to FacilityBook.",
         http_status=201,
     )
@@ -76,15 +96,22 @@ def login():
     )
     create_notification(connection, "You signed in to FacilityBook.", user["id"])
     connection.commit()
+    session["user_id"] = user["id"]
+    user_data = {
+        "id": user["id"],
+        "user_id": user["id"],
+        "name": user["name"],
+        "email": user["email"],
+        "role": user["role"],
+    }
     return api_response(
         "success",
         "Login successful.",
         {
-            "user_id": user["id"],
-            "name": user["name"],
-            "email": user["email"],
-            "role": user["role"],
+            **user_data,
+            "token": access_token,
             "access_token": access_token,
+            "user": user_data,
         },
     )
 
@@ -97,4 +124,5 @@ def logout():
     connection.execute("UPDATE users SET is_logged_in = 0 WHERE id = ?", (user_id,))
     create_notification(connection, "You signed out of FacilityBook.", user_id)
     connection.commit()
+    session.pop("user_id", None)
     return api_response("success", "Logout successful.", {"user_id": user_id})

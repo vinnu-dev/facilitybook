@@ -26,7 +26,7 @@
   }
 
   const savedSession = user();
-  if (savedSession && !savedSession.access_token) {
+  if (savedSession && !(savedSession.token || savedSession.access_token)) {
     localStorage.removeItem(USER_KEY);
   }
 
@@ -34,10 +34,11 @@
     try {
       const response = await fetch(`${API_BASE}${path}`, {
         ...options,
+        credentials: "include",
         headers: {
           "Content-Type": "application/json",
-          ...(user()?.access_token
-            ? { Authorization: `Bearer ${user().access_token}` }
+          ...(user()?.token || user()?.access_token
+            ? { Authorization: `Bearer ${user().token || user().access_token}` }
             : {}),
           ...(options.headers || {}),
         },
@@ -46,7 +47,7 @@
       if (!response.ok || result.status !== "success") {
         if (response.status === 401) {
           localStorage.removeItem(USER_KEY);
-          if (location.pathname.split("/").pop() === "admin.html") {
+          if (["admin.html", "facilities.html"].includes(location.pathname.split("/").pop())) {
             location.replace("login.html");
           }
         }
@@ -389,7 +390,16 @@
   }
 
   function storeUser(data) {
-    localStorage.setItem(USER_KEY, JSON.stringify(data));
+    const normalized = {
+      ...data,
+      token: data.token || data.access_token,
+      access_token: data.access_token || data.token,
+      user_id: data.user_id || data.user?.user_id || data.user?.id,
+      name: data.name || data.user?.name,
+      email: data.email || data.user?.email,
+      role: data.role || data.user?.role,
+    };
+    localStorage.setItem(USER_KEY, JSON.stringify(normalized));
     renderNavbar();
   }
 
@@ -403,11 +413,7 @@
       const button = registerForm.querySelector("button[type=submit]");
       button.disabled = true;
       try {
-        await api("/auth/register", { method: "POST", body: JSON.stringify(payload) }, true);
-        const session = await api("/auth/login", {
-          method: "POST",
-          body: JSON.stringify({ email: payload.email, password: payload.password }),
-        }, true);
+        const session = await api("/auth/register", { method: "POST", body: JSON.stringify(payload) }, true);
         storeUser(session);
         location.href = session.role === "ADMIN" ? "admin.html" : "facilities.html";
       } catch { button.disabled = false; }
@@ -428,7 +434,7 @@
   async function initAdmin() {
     const stats = document.querySelector("#dashboard-stats");
     if (!stats) return;
-    if (user()?.role !== "ADMIN" || !user()?.access_token) {
+    if (user()?.role !== "ADMIN" || !(user()?.token || user()?.access_token)) {
       localStorage.removeItem(USER_KEY);
       location.replace("login.html");
       return;
