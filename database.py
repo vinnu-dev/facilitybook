@@ -130,11 +130,6 @@ def _ensure_column(connection, table, column, definition):
 
 
 def _seed_admin(connection):
-    if connection.execute(
-        "SELECT 1 FROM users WHERE role = 'ADMIN' LIMIT 1"
-    ).fetchone():
-        return
-
     email = current_app.config["ADMIN_EMAIL"].strip().lower()
     password = current_app.config["ADMIN_PASSWORD"]
     generated = password is None
@@ -145,28 +140,49 @@ def _seed_admin(connection):
             if any(char.isalpha() for char in password) and any(char.isdigit() for char in password):
                 break
     elif (
-        len(password) < 12
+        len(password) < 8
         or not any(char.isalpha() for char in password)
         or not any(char.isdigit() for char in password)
     ):
         raise ValueError(
-            "FACILITYBOOK_ADMIN_PASSWORD must be at least 12 characters and include "
+            "FACILITYBOOK_ADMIN_PASSWORD must be at least 8 characters and include "
             "letters and numbers."
         )
 
-    if connection.execute("SELECT 1 FROM users WHERE email = ?", (email,)).fetchone():
+    admin = connection.execute(
+        "SELECT id FROM users WHERE role = 'ADMIN' LIMIT 1"
+    ).fetchone()
+    existing_email = connection.execute(
+        "SELECT id, role FROM users WHERE email = ?",
+        (email,),
+    ).fetchone()
+    if existing_email and existing_email["id"] != (admin["id"] if admin else None):
         raise ValueError(
-            f"Cannot create administrator: {email} already belongs to a non-admin account. "
-            "Set FACILITYBOOK_ADMIN_EMAIL to a different address."
+            f"Cannot set administrator email: {email} already belongs to another account."
         )
 
-    connection.execute(
-        """
-        INSERT INTO users (name, email, password_hash, role)
-        VALUES (?, ?, ?, 'ADMIN')
-        """,
-        ("FacilityBook Administrator", email, generate_password_hash(password)),
-    )
+    if admin:
+        connection.execute(
+            """
+            UPDATE users
+            SET name = ?, email = ?, password_hash = ?, role = 'ADMIN'
+            WHERE id = ?
+            """,
+            (
+                "FacilityBook Administrator",
+                email,
+                generate_password_hash(password),
+                admin["id"],
+            ),
+        )
+    else:
+        connection.execute(
+            """
+            INSERT INTO users (name, email, password_hash, role)
+            VALUES (?, ?, ?, 'ADMIN')
+            """,
+            ("FacilityBook Administrator", email, generate_password_hash(password)),
+        )
     if generated:
         current_app.logger.warning(
             "FacilityBook administrator created. Email: %s | Generated one-time password: %s | "
