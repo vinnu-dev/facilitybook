@@ -72,7 +72,9 @@ FACILITIES = (
 
 def connect_db(database_path=None):
     path = database_path or current_app.config["DATABASE_PATH"]
-    connection = sqlite3.connect(str(Path(path)), timeout=10)
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    connection = sqlite3.connect(str(path), timeout=10)
     connection.row_factory = sqlite3.Row
     connection.execute("PRAGMA foreign_keys = ON")
     connection.execute("PRAGMA busy_timeout = 10000")
