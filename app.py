@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 
 from flask import Flask, send_from_directory
@@ -29,6 +30,7 @@ FRONTEND_FILES = {
 def create_app():
     app = Flask(__name__)
     app.config.from_object(Config)
+    app.secret_key = os.environ.get("SECRET_KEY", "facilitybook-static-secret-2026")
     CORS(app, resources={r"/api/*": {"origins": "*"}})
 
     app.register_blueprint(auth_bp)

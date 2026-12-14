@@ -1,13 +1,16 @@
-import hashlib
 import sqlite3
 import re
-import secrets
 
 from flask import Blueprint, g, request
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from database import get_db
-from routes import api_response, create_notification, login_required
+from routes import (
+    api_response,
+    create_access_token,
+    create_notification,
+    login_required,
+)
 
 auth_bp = Blueprint("auth", __name__, url_prefix="/api/auth")
 PASSWORD_PATTERN = re.compile(r"^(?=.*[A-Za-z])(?=.*\d).{8,}$")
@@ -66,14 +69,10 @@ def login():
     if user is None or not check_password_hash(user["password_hash"], password):
         return api_response("error", "Invalid email or password.", http_status=401)
 
-    access_token = secrets.token_urlsafe(32)
-    token_hash = hashlib.sha256(access_token.encode("utf-8")).hexdigest()
+    access_token = create_access_token(user)
     connection.execute(
-        """
-        UPDATE users SET is_logged_in = 1, auth_token_hash = ?
-        WHERE id = ?
-        """,
-        (token_hash, user["id"]),
+        "UPDATE users SET is_logged_in = 1 WHERE id = ?",
+        (user["id"],),
     )
     create_notification(connection, "You signed in to FacilityBook.", user["id"])
     connection.commit()
@@ -95,10 +94,7 @@ def login():
 def logout():
     user_id = g.current_user["id"]
     connection = get_db()
-    connection.execute(
-        "UPDATE users SET is_logged_in = 0, auth_token_hash = NULL WHERE id = ?",
-        (user_id,),
-    )
+    connection.execute("UPDATE users SET is_logged_in = 0 WHERE id = ?", (user_id,))
     create_notification(connection, "You signed out of FacilityBook.", user_id)
     connection.commit()
     return api_response("success", "Logout successful.", {"user_id": user_id})

@@ -1,9 +1,7 @@
-from flask import jsonify
-
-import hashlib
 from functools import wraps
 
 from flask import g, jsonify, request
+from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
 
 from database import get_db
 
@@ -29,18 +27,39 @@ def create_notification(connection, message, user_id=None):
     )
 
 
+def get_token_serializer():
+    from flask import current_app
+
+    return URLSafeTimedSerializer(
+        current_app.secret_key,
+        salt="facilitybook-auth",
+    )
+
+
+def create_access_token(user):
+    return get_token_serializer().dumps({
+        "user_id": user["id"],
+        "email": user["email"],
+        "role": user["role"],
+    })
+
+
 def current_user():
     authorization = request.headers.get("Authorization", "")
     scheme, separator, token = authorization.partition(" ")
     if scheme.lower() != "bearer" or not separator or not token:
         return None
-    token_hash = hashlib.sha256(token.encode("utf-8")).hexdigest()
+    try:
+        payload = get_token_serializer().loads(token, max_age=12 * 60 * 60)
+    except (BadSignature, SignatureExpired):
+        return None
+
+    user_id = payload.get("user_id")
+    if not isinstance(user_id, int):
+        return None
     return get_db().execute(
-        """
-        SELECT id, name, email, role FROM users
-        WHERE auth_token_hash = ?
-        """,
-        (token_hash,),
+        "SELECT id, name, email, role FROM users WHERE id = ?",
+        (user_id,),
     ).fetchone()
 
 

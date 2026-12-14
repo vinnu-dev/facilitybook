@@ -44,6 +44,12 @@
       });
       const result = await response.json();
       if (!response.ok || result.status !== "success") {
+        if (response.status === 401) {
+          localStorage.removeItem(USER_KEY);
+          if (location.pathname.split("/").pop() === "admin.html") {
+            location.replace("login.html");
+          }
+        }
         const message = result.notification || result.message || "The request failed.";
         if (notify) toast(message, true);
         const error = new Error(message);
@@ -423,9 +429,8 @@
     const stats = document.querySelector("#dashboard-stats");
     if (!stats) return;
     if (user()?.role !== "ADMIN" || !user()?.access_token) {
-      stats.innerHTML = '<p class="empty-state">Administrator sign-in is required. <a class="card-link" href="login.html">Sign in →</a></p>';
-      document.querySelector("#managed-facilities").innerHTML =
-        '<tr><td colspan="4">Sign in with the administrator account to manage places and prices.</td></tr>';
+      localStorage.removeItem(USER_KEY);
+      location.replace("login.html");
       return;
     }
     const dateInput = document.querySelector("#dashboard-date");
