@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Facilities &amp; bookings — FacilityBook</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div id="toast-region" class="toast-region" aria-live="polite"></div>
+  <header id="site-nav" class="site-header"></header>
+  <main>
+    <section class="section">
+      <div class="container">
+        <p class="eyebrow">Reservations</p><h1 style="font-size:clamp(2.5rem,5vw,3.8rem)">Choose your space.</h1>
+        <p style="max-width:650px;color:var(--muted)">Select a facility and date to see live availability. Open slots are ready to reserve.</p>
+        <section class="card panel" aria-labelledby="availability-heading">
+          <div class="toolbar">
+            <div class="field"><label for="facility-select">Facility</label><select id="facility-select"><option>Loading facilities…</option></select></div>
+            <div class="field"><label for="booking-date">Date</label><input id="booking-date" type="date"></div>
+            <p id="facility-price" class="selected-facility-price" aria-live="polite"></p>
+          </div>
+          <h2 id="availability-heading" style="font-size:1.55rem">Available time slots</h2>
+          <div id="slots" class="slot-grid"><p class="loading">Loading availability…</p></div>
+        </section>
+        <section id="checkout-section" class="section-tight" hidden aria-labelledby="checkout-heading">
+          <div class="card panel checkout-panel">
+            <div class="section-heading">
+              <div><p class="eyebrow">Reservation checkout · Demo</p><h2 id="checkout-heading" style="font-size:2rem;margin-bottom:0">Your booking is reserved</h2></div>
+              <span class="demo-price"><span id="booking-amount">—</span> <small>facility price</small></span>
+            </div>
+            <p class="demo-disclaimer">The price is set by the facility administrator. Payment choices below are demonstrations only; no payment is processed or collected.</p>
+            <div class="checkout-grid">
+              <section class="checkout-block">
+                <h3>Choose how to pay</h3>
+                <button class="payment-choice" type="button" data-payment-method="Pay at venue">
+                  <span class="payment-icon">⌂</span><span><strong>Pay at venue</strong><small>Settle in person when you arrive</small></span>
+                </button>
+                <p class="payment-label">Online · demo options</p>
+                <div class="payment-apps">
+                  <button class="payment-choice" type="button" data-payment-method="Google Pay (demo)"><span class="payment-icon">G</span><span><strong>Google Pay</strong><small>Demo only</small></span></button>
+                  <button class="payment-choice" type="button" data-payment-method="PhonePe (demo)"><span class="payment-icon">P</span><span><strong>PhonePe</strong><small>Demo only</small></span></button>
+                  <button class="payment-choice" type="button" data-payment-method="Paytm (demo)"><span class="payment-icon">₹</span><span><strong>Paytm</strong><small>Demo only</small></span></button>
+                  <button class="payment-choice" type="button" data-payment-method="Other UPI app (demo)"><span class="payment-icon">↗</span><span><strong>Other UPI app</strong><small>Demo only</small></span></button>
+                </div>
+                <div class="qr-payment">
+                  <div class="qr-placeholder" aria-hidden="true"><span>DEMO</span></div>
+                  <div><strong>Scan QR · demo preview</strong><p>This is a decorative, non-scannable placeholder. It cannot initiate a payment.</p>
+                    <button class="button button-ghost" type="button" data-payment-method="Demo QR (not scannable)">Select demo QR</button>
+                  </div>
+                </div>
+              </section>
+              <section class="receipt-card" aria-labelledby="receipt-heading">
+                <p class="eyebrow">Your receipt</p><h3 id="receipt-heading">Booking summary</h3>
+                <dl id="receipt-details" class="receipt-details"></dl>
+                <p id="receipt-status" class="receipt-status" role="status">Choose a demo payment option, or pay at the venue.</p>
+                <button id="download-receipt" class="button" type="button">Download receipt</button>
+              </section>
+            </div>
+          </div>
+        </section>
+        <section class="section-tight">
+          <div class="section-heading"><div><p class="eyebrow">Your reservations</p><h2 style="font-size:2rem;margin-bottom:0">My bookings</h2></div><button id="refresh-bookings" class="button button-secondary" type="button">Refresh</button></div>
+          <div id="my-bookings" class="card panel"><p class="loading">Loading bookings…</p></div>
+        </section>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="container footer-inner"><span>© FacilityBook</span><a href="contact.html">Need help?</a></div></footer>
+  <dialog id="booking-confirm-dialog" class="booking-confirm" aria-labelledby="confirm-title">
+    <div class="confirm-inner">
+      <p class="eyebrow">One last look</p>
+      <h2 id="confirm-title">Confirm your booking</h2>
+      <p class="confirm-intro">Please review the reservation details before we secure this slot.</p>
+      <dl class="confirm-details">
+        <div><dt>Facility</dt><dd id="confirm-facility"></dd></div>
+        <div><dt>Date</dt><dd id="confirm-date"></dd></div>
+        <div><dt>Time</dt><dd id="confirm-time"></dd></div>
+      </dl>
+      <div class="confirm-actions">
+        <button id="cancel-booking-confirmation" class="button button-secondary" type="button">Go back</button>
+        <button id="confirm-booking" class="button" type="button">Confirm booking</button>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>

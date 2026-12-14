@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact support — FacilityBook</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div id="toast-region" class="toast-region" aria-live="polite"></div>
+  <header id="site-nav" class="site-header"></header>
+  <main>
+    <section class="section">
+      <div class="container">
+        <p class="eyebrow">We're here to help</p><h1 style="font-size:clamp(2.5rem,5vw,3.7rem)">A little help goes a long way.</h1>
+        <p style="max-width:650px;color:var(--muted);margin-bottom:32px">Questions about a reservation or a space? Send our team a note and we'll be glad to assist.</p>
+        <div class="contact-grid">
+          <aside class="card contact-info">
+            <p class="eyebrow">Get in touch</p><h2 style="font-size:2rem">Personal, thoughtful support.</h2>
+            <p>We’re available on weekdays to help with booking questions, access, and facility details.</p>
+            <div class="contact-line"><strong>Email</strong><br><a href="mailto:support@facilitybook.example">support@facilitybook.example</a></div>
+            <div class="contact-line"><strong>Hours</strong><br>Monday – Friday · 9:00 AM – 5:00 PM</div>
+            <div class="contact-line"><strong>Response time</strong><br>Usually within one business day</div>
+          </aside>
+          <section class="card panel">
+            <p class="eyebrow">Send a message</p><h2 style="font-size:2rem">How can we help?</h2>
+            <form id="contact-form" class="form-grid">
+              <div class="field"><label for="contact-name">Your name</label><input id="contact-name" name="name" autocomplete="name" required></div>
+              <div class="field"><label for="contact-email">Email address</label><input id="contact-email" name="email" type="email" autocomplete="email" required></div>
+              <div class="field full"><label for="subject">Subject</label><input id="subject" name="subject" required></div>
+              <div class="field full"><label for="message">Message</label><textarea id="message" name="message" required minlength="10"></textarea></div>
+              <div class="full"><button class="button" type="submit">Send message <span aria-hidden="true">→</span></button></div>
+            </form>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="container footer-inner"><span>© FacilityBook · We’re happy to help.</span><a href="index.html">Return home</a></div></footer>
+</body>
+</html>

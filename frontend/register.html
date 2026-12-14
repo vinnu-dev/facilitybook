@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create an account — FacilityBook</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div id="toast-region" class="toast-region" aria-live="polite"></div>
+  <header id="site-nav" class="site-header"></header>
+  <main class="auth-wrap">
+    <section class="card auth-card">
+      <p class="eyebrow">Join FacilityBook</p><h1>Create your account</h1>
+      <p class="subtext">Reserve shared spaces and keep every plan in one place.</p>
+      <form id="register-form" class="auth-form">
+        <div class="field"><label for="name">Full name</label><input id="name" name="name" autocomplete="name" required></div>
+        <div class="field"><label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" required></div>
+        <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" minlength="8" autocomplete="new-password" required><small style="color:var(--muted)">At least 8 characters, including letters and numbers.</small></div>
+        <button class="button" type="submit">Create account</button>
+      </form>
+      <p class="auth-switch">Already have an account? <a href="login.html">Sign in</a></p>
+    </section>
+  </main>
+</body>
+</html>

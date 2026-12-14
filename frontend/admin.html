@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard — FacilityBook</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div id="toast-region" class="toast-region" aria-live="polite"></div>
+  <header id="site-nav" class="site-header"></header>
+  <main>
+    <section class="section">
+      <div class="container">
+        <div class="section-heading">
+          <div><p class="eyebrow">FacilityBook overview</p><h1 style="font-size:clamp(2.5rem,5vw,3.7rem);margin-bottom:0">Dashboard</h1></div>
+          <div class="toolbar" style="margin:0"><div class="field"><label for="dashboard-date">Booking date</label><input id="dashboard-date" type="date"></div><button id="refresh-dashboard" class="button button-secondary" type="button">Refresh</button></div>
+        </div>
+        <div id="dashboard-stats" class="grid stats-grid"><p class="loading">Loading dashboard…</p></div>
+        <section class="card panel section-tight facility-admin-panel">
+          <p class="eyebrow">Places &amp; pricing</p><h2 style="font-size:1.8rem">Manage facilities</h2>
+          <form id="create-facility-form" class="facility-create-form">
+            <div class="field"><label for="new-facility-name">Place name</label><input id="new-facility-name" name="name" required maxlength="100"></div>
+            <div class="field"><label for="new-facility-description">Description</label><input id="new-facility-description" name="description" maxlength="500"></div>
+            <div class="field"><label for="new-facility-price">Price per booking (₹)</label><input id="new-facility-price" name="price" type="number" min="0" step="0.01" required></div>
+            <button class="button" type="submit">Add place</button>
+          </form>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Place</th><th>Description</th><th>Price (₹)</th><th>Actions</th></tr></thead>
+              <tbody id="managed-facilities"><tr><td colspan="4">Loading facilities…</td></tr></tbody>
+            </table>
+          </div>
+          <p class="booking-meta">Facilities with booking history can be edited but not deleted, preserving existing reservations.</p>
+        </section>
+        <div class="admin-grid section-tight">
+          <section class="card panel">
+            <p class="eyebrow">Reservations</p><h2 style="font-size:1.8rem">Bookings management</h2>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Ref</th><th>Member</th><th>Facility</th><th>Date &amp; time</th><th>Status</th></tr></thead>
+              <tbody id="admin-bookings"><tr><td colspan="5">Loading bookings…</td></tr></tbody>
+            </table></div>
+          </section>
+          <aside class="card panel">
+            <p class="eyebrow">Latest updates</p><h2 style="font-size:1.8rem">Notifications</h2>
+            <div id="notification-feed" class="feed"><p class="loading">Loading notifications…</p></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="container footer-inner"><span>© FacilityBook</span><a href="contact.html">Contact support</a></div></footer>
+</body>
+</html>
