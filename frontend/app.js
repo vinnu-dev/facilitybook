@@ -9,6 +9,7 @@
     try { return JSON.parse(localStorage.getItem(USER_KEY) || "null"); }
     catch { localStorage.removeItem(USER_KEY); return null; }
   };
+  const accessToken = () => user()?.token || user()?.access_token;
   const toastRegion = document.querySelector("#toast-region");
 
   function toast(message, error = false) {
@@ -37,8 +38,8 @@
         credentials: "include",
         headers: {
           "Content-Type": "application/json",
-          ...(user()?.token || user()?.access_token
-            ? { Authorization: `Bearer ${user().token || user().access_token}` }
+          ...(accessToken()
+            ? { Authorization: `Bearer ${accessToken()}` }
             : {}),
           ...(options.headers || {}),
         },
@@ -228,9 +229,9 @@
 
     function reviewBooking(timeSlot) {
       const currentUser = user();
-      if (!currentUser) {
+      if (!currentUser || !accessToken()) {
         toast("Please sign in before booking a facility.", true);
-        location.href = "login.html";
+        location.replace("login.html");
         return;
       }
       pendingBooking = {
@@ -251,10 +252,19 @@
 
     async function confirmBooking() {
       if (!pendingBooking) return;
+      const token = accessToken();
+      if (!token) {
+        localStorage.removeItem(USER_KEY);
+        renderNavbar();
+        location.replace("login.html");
+        return;
+      }
       confirmButton.disabled = true;
       try {
         const bookingResult = await api("/bookings", {
           method: "POST",
+          credentials: "include",
+          headers: { Authorization: `Bearer ${token}` },
           body: JSON.stringify(pendingBooking),
         }, true);
         const bookingUser = user();

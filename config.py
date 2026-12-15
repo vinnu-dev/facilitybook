@@ -1,10 +1,11 @@
 import os
-import secrets
 from pathlib import Path
 
 
 class Config:
-    SECRET_KEY = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
+    SECRET_KEY = os.environ.get("SECRET_KEY") or (
+        "facilitybook-development-secret-change-in-production"
+    )
     DATABASE_PATH = (
         Path("/tmp/facilitybook.db")
         if os.environ.get("VERCEL")

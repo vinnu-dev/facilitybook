@@ -9,9 +9,11 @@ python -m pip install -r requirements.txt
 python app.py
 ```
 
-For a persistent production secret and administrator credentials, copy `.env.example`
-to `.env` or set the variables in the deployment environment. `.env` is ignored by
-Git. Set `SESSION_COOKIE_SECURE=true` whenever the app is served over HTTPS.
+For production, set a long, fixed `SECRET_KEY` shared by all deployment instances,
+along with administrator credentials. Copy `.env.example` to `.env` or set the
+variables in the deployment environment. `.env` is ignored by Git; the built-in
+secret fallback is for local development only. Set `SESSION_COOKIE_SECURE=true`
+whenever the app is served over HTTPS.
 
 The API is available at `http://127.0.0.1:5000/api`. The SQLite database and seeded facilities are initialized on startup.
 Flask also serves the frontend at `http://127.0.0.1:5000/`; the standalone frontend server below remains available for local development.
