@@ -43,6 +43,10 @@ def facility_availability(facility_id):
         return api_response(
             "error", "A valid date in YYYY-MM-DD format is required.", http_status=400
         )
+    if date.fromisoformat(booking_date) < date.today():
+        return api_response(
+            "error", "Availability cannot be checked for past dates.", http_status=400
+        )
 
     connection = get_db()
     facility = connection.execute(

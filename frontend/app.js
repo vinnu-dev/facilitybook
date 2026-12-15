@@ -47,6 +47,7 @@
       if (!response.ok || result.status !== "success") {
         if (response.status === 401) {
           localStorage.removeItem(USER_KEY);
+          renderNavbar();
           if (["admin.html", "facilities.html"].includes(location.pathname.split("/").pop())) {
             location.replace("login.html");
           }
@@ -156,6 +157,7 @@
     const checkoutSection = document.querySelector("#checkout-section");
     let pendingBooking = null;
     dateInput.value = localDate();
+    dateInput.min = localDate();
     try {
       const facilities = await api("/facilities");
       selector.innerHTML = facilities.map((item) =>

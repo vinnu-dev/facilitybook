@@ -9,12 +9,16 @@ python -m pip install -r requirements.txt
 python app.py
 ```
 
+For a persistent production secret and administrator credentials, copy `.env.example`
+to `.env` or set the variables in the deployment environment. `.env` is ignored by
+Git. Set `SESSION_COOKIE_SECURE=true` whenever the app is served over HTTPS.
+
 The API is available at `http://127.0.0.1:5000/api`. The SQLite database and seeded facilities are initialized on startup.
 Flask also serves the frontend at `http://127.0.0.1:5000/`; the standalone frontend server below remains available for local development.
 
 ## Administrator access
 
-On the first startup of a database without an administrator, FacilityBook creates `admin@facilitybook.local` and prints a one-time generated password in the backend terminal. Save it before closing that terminal. You can set `FACILITYBOOK_ADMIN_EMAIL` and `FACILITYBOOK_ADMIN_PASSWORD` before first startup to choose your own credentials; the password must be at least 12 characters and include letters and numbers.
+On the first startup of a database without an administrator, FacilityBook creates `admin@facilitybook.local` and prints a one-time generated password in the backend terminal. Save it before closing that terminal. You can set `FACILITYBOOK_ADMIN_EMAIL` and `FACILITYBOOK_ADMIN_PASSWORD` before first startup to choose your own credentials; the password must be at least 8 characters and include letters and numbers.
 
 Sign in through `frontend/login.html`. Administrators are taken to the dashboard, where they can add, edit, and remove facilities and change each facility's price. Facilities with booking history cannot be deleted. Admin-only API operations require an authenticated administrator.
 
@@ -27,6 +31,14 @@ python -m http.server 8000 --directory frontend
 ```
 
 Visit `http://127.0.0.1:8000`. The frontend calls the Flask API directly; keep the backend running.
+
+## Production
+
+Run the app with a production server:
+
+```powershell
+gunicorn app:app --bind 0.0.0.0:8000
+```
 
 ## Test with Postman
 

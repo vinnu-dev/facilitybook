@@ -16,6 +16,10 @@ def valid_date(value):
         return False
 
 
+def is_past_date(value):
+    return valid_date(value) and date.fromisoformat(value) < date.today()
+
+
 @bookings_bp.get("")
 @login_required
 def list_bookings():
@@ -64,6 +68,10 @@ def create_booking():
     if not valid_date(booking_date):
         return api_response(
             "error", "A valid date in YYYY-MM-DD format is required.", http_status=400
+        )
+    if is_past_date(booking_date):
+        return api_response(
+            "error", "Bookings cannot be made for past dates.", http_status=400
         )
     if time_slot not in current_app.config["TIME_SLOTS"]:
         return api_response("error", "time_slot is not a valid booking slot.", http_status=400)

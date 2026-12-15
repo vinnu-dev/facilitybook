@@ -3,6 +3,9 @@ from pathlib import Path
 
 from flask import Flask, send_from_directory
 from flask_cors import CORS
+from dotenv import load_dotenv
+
+load_dotenv()
 
 from config import Config
 from database import close_db, init_db
@@ -30,10 +33,21 @@ FRONTEND_FILES = {
 def create_app():
     app = Flask(__name__)
     app.config.from_object(Config)
-    app.secret_key = os.environ.get("SECRET_KEY", "facilitybook-royal-secret-2026")
+    app.secret_key = app.config["SECRET_KEY"]
     app.config["SESSION_COOKIE_HTTPONLY"] = True
     app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
-    CORS(app, resources={r"/api/*": {"origins": "*"}}, supports_credentials=True)
+    app.config["SESSION_COOKIE_SECURE"] = os.environ.get(
+        "SESSION_COOKIE_SECURE", ""
+    ).lower() in {"1", "true", "yes"}
+    cors_origins = os.environ.get(
+        "FACILITYBOOK_CORS_ORIGINS",
+        "http://127.0.0.1:8000,http://localhost:8000",
+    ).split(",")
+    CORS(
+        app,
+        resources={r"/api/*": {"origins": [origin.strip() for origin in cors_origins]}},
+        supports_credentials=True,
+    )
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(facilities_bp)

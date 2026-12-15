@@ -97,6 +97,7 @@ def init_db():
     connection = connect_db()
     try:
         connection.executescript(SCHEMA)
+        connection.execute("UPDATE users SET is_logged_in = 0")
         _ensure_column(connection, "users", "role", "TEXT NOT NULL DEFAULT 'USER'")
         _ensure_column(connection, "users", "auth_token_hash", "TEXT")
         _ensure_column(
@@ -133,13 +134,17 @@ def _seed_admin(connection):
     email = current_app.config["ADMIN_EMAIL"].strip().lower()
     password = current_app.config["ADMIN_PASSWORD"]
     generated = password is None
-    if generated:
+    admin = connection.execute(
+        "SELECT id FROM users WHERE role = 'ADMIN' LIMIT 1"
+    ).fetchone()
+
+    if generated and admin is None:
         alphabet = string.ascii_letters + string.digits
         while True:
             password = "".join(secrets.choice(alphabet) for _ in range(24))
             if any(char.isalpha() for char in password) and any(char.isdigit() for char in password):
                 break
-    elif (
+    elif password is not None and (
         len(password) < 8
         or not any(char.isalpha() for char in password)
         or not any(char.isdigit() for char in password)
@@ -149,9 +154,6 @@ def _seed_admin(connection):
             "letters and numbers."
         )
 
-    admin = connection.execute(
-        "SELECT id FROM users WHERE role = 'ADMIN' LIMIT 1"
-    ).fetchone()
     existing_email = connection.execute(
         "SELECT id, role FROM users WHERE email = ?",
         (email,),
@@ -161,7 +163,7 @@ def _seed_admin(connection):
             f"Cannot set administrator email: {email} already belongs to another account."
         )
 
-    if admin:
+    if admin and password is not None:
         connection.execute(
             """
             UPDATE users
@@ -175,7 +177,7 @@ def _seed_admin(connection):
                 admin["id"],
             ),
         )
-    else:
+    elif admin is None:
         connection.execute(
             """
             INSERT INTO users (name, email, password_hash, role)
@@ -183,14 +185,14 @@ def _seed_admin(connection):
             """,
             ("FacilityBook Administrator", email, generate_password_hash(password)),
         )
-    if generated:
+    if generated and admin is None:
         current_app.logger.warning(
             "FacilityBook administrator created. Email: %s | Generated one-time password: %s | "
             "Save these credentials; the password is shown only once.",
             email,
             password,
         )
-    else:
+    elif password is not None:
         current_app.logger.info(
             "FacilityBook administrator created using FACILITYBOOK_ADMIN_PASSWORD "
             "for %s.",
